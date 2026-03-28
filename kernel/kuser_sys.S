@@ -135,7 +135,8 @@
 
 .globl call_sys_sbrk
     call_sys_sbrk:
-    /* TODO: your code here */
+    mov x8, #SYS_sbrk
+    svc #0
     ret          
           
 .globl call_sys_sleep
