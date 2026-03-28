@@ -141,7 +141,8 @@
           
 .globl call_sys_sleep
     call_sys_sleep:
-    /* TODO: your code here */
+    mov x8, #SYS_sleep
+    svc #0
     ret          
           
 

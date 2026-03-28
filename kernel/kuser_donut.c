@@ -162,6 +162,7 @@ void user_donut(unsigned char *fb /*usr VA*/, int pitch) {
         // user_flush_dcache_range(fb, (char*)fb + NN *pitch);
         
         /* TODO: your code here */
+        call_sys_sleep(33);
         // not as fast as expected? possible reason: this code is compiled -0O
     }
 }
