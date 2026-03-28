@@ -230,6 +230,7 @@ int dup_current_virt_memory(struct mm_struct *dstmm) {
 	struct mm_struct* srcmm = myproc()->mm; BUG_ON(!srcmm); 
 
 	acquire(&srcmm->lock); 
+  printf("DEBUG sp=0x%lx USER_VA_END=0x%lx\n", regs->sp, (unsigned long)USER_VA_END);
 
 	V("pid %d src>mm %lx p->mm->sz %lu", myproc()->pid, (unsigned long)srcmm, srcmm->sz);
 
@@ -252,22 +253,29 @@ int dup_current_virt_memory(struct mm_struct *dstmm) {
 		void *kernel_va = allocate_user_page_mm(dstmm, i, perm); /* TODO: replace this */
 		if(kernel_va == 0)
 			goto no_mem;  
+    printf("reaches here");
 		// copy the page content from the src to the dst. be careful with the memmove() arg order
-		memmove(kernel_va, (void *)i, PAGE_SIZE); /* TODO: replace this */
+    unsigned long src_pa = PTE_TO_PA(*pte);
+memmove(kernel_va, PA2VA(src_pa), PAGE_SIZE);
+
+    printf("reaches here2");
 	}
 
 	// copy user stack from src to dst. 
 	V("regs->sp %lx", regs->sp);
-	for (unsigned long i = PGROUNDDOWN(regs->sp); i < USER_VA_END; i+=PAGE_SIZE) {
+for (unsigned long i = PGROUNDDOWN(regs->sp); i < PGROUNDUP(regs->sp + PAGE_SIZE); i += PAGE_SIZE) {
 		unsigned long *pte = map_page(srcmm, i, 0/*just locate*/, 0/*no alloc*/, 0); 
-		BUG_ON(!pte);  // bad user mapping (stack)?
+ if (!pte) continue; // bad user mapping (stack)?
     unsigned long perm = PTE_TO_PERM(*pte);
 		void *kernel_va = allocate_user_page_mm(dstmm, i, perm); /* TODO: replace this */
 		if(kernel_va == 0)
 			goto no_mem; 
 		// NB: "i" is a userva in the src address space. this assumes the src's userva is active
 		V("kern va %lx i %x", kernel_va, i);
-		memmove(kernel_va, (void *)i, PAGE_SIZE); /* TODO: replace this */
+        printf("reaches here3");
+		unsigned long src_pa = PTE_TO_PA(*pte);
+memmove(kernel_va, PA2VA(src_pa), PAGE_SIZE); /* TODO: replace this */
+    printf("reaches here4");
 	}
 
 	dstmm->sz = srcmm->sz; dstmm->codesz = srcmm->codesz;
