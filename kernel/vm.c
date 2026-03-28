@@ -551,13 +551,13 @@ unsigned long growproc (struct mm_struct *mm, int incr) {
 	int ret; 
 	
 	// careful: sz is unsigned; incr is signed
-	if (1) { /* TODO: replace this */
+	if (incr < 0 && sz + (unsigned long)incr > sz) { /* TODO: replace this */
 		W("incr too small"); 
 		W("sz 0x%lx %ld (dec) incr %d (dec). requested new brk 0x%lx", 
 			sz, sz, incr, sz+incr); 
 		goto bad; 
 	}
-	if (1) { /* TODO: replace this */
+	if (incr > 0 && sz + incr > USER_VA_END) { /* TODO: replace this */
 		W("incr too large"); 
 		W("sz 0x%lx %ld (dec) incr %d (dec). requested new brk 0x%lx", 
 		sz, sz, incr, sz+incr); 
@@ -565,7 +565,7 @@ unsigned long growproc (struct mm_struct *mm, int incr) {
 	}
 
 	if (incr >= 0) {		// brk grows
-		for (; ; ) { /* TODO: replace this */
+		for (sz1 = sz; sz1 < sz + incr; sz1 += PAGE_SIZE) { /* TODO: replace this */
 			kva = allocate_user_page_mm(mm, sz1, MM_AP_RW | MM_XN); 
 			if (!kva) {
 				W("allocate_user_page_mm failed");
