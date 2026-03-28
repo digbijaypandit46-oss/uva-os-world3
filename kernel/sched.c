@@ -777,6 +777,7 @@ int move_to_user_mode_donut(unsigned long start, unsigned long size, unsigned lo
         memmove(code_page, (void *)(start+cnt), n);
         remain-=n; cnt+=PAGE_SIZE; 
     }
+    W("mapped %lu pages for code, size=%lu", cnt/PAGE_SIZE, size);
 	cur->mm->sz = cur->mm->codesz = size; // not page aligned    
 	
     // map fb to user VM, and pass its vaddr to the user process

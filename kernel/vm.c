@@ -565,7 +565,7 @@ unsigned long growproc (struct mm_struct *mm, int incr) {
 	}
 
 	if (incr >= 0) {		// brk grows
-		for (sz1 = sz; sz1 < sz + incr; sz1 += PAGE_SIZE) { /* TODO: replace this */
+		for (sz1 = PGROUNDUP(sz); sz1 < PGROUNDUP(sz + incr); sz1 += PAGE_SIZE) { /* TODO: replace this */
 			kva = allocate_user_page_mm(mm, sz1, MM_AP_RW | MM_XN); 
 			if (!kva) {
 				W("allocate_user_page_mm failed");
