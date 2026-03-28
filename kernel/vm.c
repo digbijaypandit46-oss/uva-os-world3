@@ -253,12 +253,9 @@ int dup_current_virt_memory(struct mm_struct *dstmm) {
 		void *kernel_va = allocate_user_page_mm(dstmm, i, perm); /* TODO: replace this */
 		if(kernel_va == 0)
 			goto no_mem;  
-    printf("reaches here");
 		// copy the page content from the src to the dst. be careful with the memmove() arg order
     unsigned long src_pa = PTE_TO_PA(*pte);
 memmove(kernel_va, PA2VA(src_pa), PAGE_SIZE);
-
-    printf("reaches here2");
 	}
 
 	// copy user stack from src to dst. 
@@ -272,10 +269,8 @@ for (unsigned long i = PGROUNDDOWN(regs->sp); i < PGROUNDUP(regs->sp + PAGE_SIZE
 			goto no_mem; 
 		// NB: "i" is a userva in the src address space. this assumes the src's userva is active
 		V("kern va %lx i %x", kernel_va, i);
-        printf("reaches here3");
 		unsigned long src_pa = PTE_TO_PA(*pte);
 memmove(kernel_va, PA2VA(src_pa), PAGE_SIZE); /* TODO: replace this */
-    printf("reaches here4");
 	}
 
 	dstmm->sz = srcmm->sz; dstmm->codesz = srcmm->codesz;
